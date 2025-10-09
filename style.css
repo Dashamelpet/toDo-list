@@ -115,3 +115,9 @@ button {
   color: var(--main-color);
   position: relative;
 }
+
+@media (max-width: 760px) {
+  .todo-wrapper {
+    width: 80%;
+  }
+}

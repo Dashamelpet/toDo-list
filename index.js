@@ -23,9 +23,6 @@ function changeTaskToInput(task, taskTextDiv, inputValue) {
 
   taskTextDiv.remove();
   const taskIndex = tasks.findIndex((item) => item == inputValue);
-  console.log(inputValue);
-  console.log(taskIndex);
-  console.log(tasks);
   input.addEventListener('blur', () => changeInputToTask(task, input, taskIndex));
 }
 function changeInputToTask(task, input, taskIndex) {
@@ -36,6 +33,7 @@ function changeInputToTask(task, input, taskIndex) {
   if (validationTasks(inputValue, taskIndex)) {
     taskTextDiv.textContent = inputValue;
     tasks[taskIndex] = inputValue;
+    localStorage.setItem('tasks', JSON.stringify(tasks));
   } else {
     taskTextDiv.textContent = tasks[taskIndex];
   }
@@ -88,31 +86,30 @@ function removeTask(task, inputValue) {
   task.remove();
   const indexToRemove = tasks.findIndex((task) => task == inputValue);
   tasks.splice(indexToRemove, 1);
-  console.log(tasks);
+  localStorage.setItem('tasks', JSON.stringify(tasks));
 }
 
 //отображение задачи в html
 function createTaskForHtml(inputValue) {
   const task = document.createElement('div');
-  const сheckbox = document.createElement('span');
+  const checkbox = document.createElement('span');
   const taskTextDiv = document.createElement('div');
   const btnRemove = document.createElement('button');
 
   task.classList.add('todo-item');
-  сheckbox.classList.add('checkbox');
+  checkbox.classList.add('checkbox');
   taskTextDiv.classList.add('todo-text');
   btnRemove.classList.add('todo-btn');
 
   btnRemove.textContent = 'X';
   taskTextDiv.textContent = inputValue;
-  task.append(сheckbox, taskTextDiv, btnRemove);
+  task.append(checkbox, taskTextDiv, btnRemove);
   toDoList.appendChild(task);
 
-  сheckbox.addEventListener('click', () => changeStatusCheckbox(сheckbox));
+  tasks.push(inputValue);
+  checkbox.addEventListener('click', () => changeStatusCheckbox(checkbox));
   btnRemove.addEventListener('click', () => removeTask(task, inputValue));
   taskTextDiv.addEventListener('dblclick', () => changeTaskToInput(task, taskTextDiv, inputValue));
-
-  tasks.push(inputValue);
 }
 //добавление новой задачи
 
@@ -121,7 +118,7 @@ function addNewTask() {
   if (validationTasks(inputValue)) {
     hideErrorMassage();
     createTaskForHtml(inputValue);
-    console.log(tasks);
+    localStorage.setItem('tasks', JSON.stringify(tasks));
   }
   input.value = '';
 }
@@ -131,3 +128,10 @@ buttonAdd.addEventListener('click', addNewTask);
 input.addEventListener('keyup', (e) => {
   if (e.key === 'Enter') addNewTask();
 });
+//start
+(function () {
+  const arrayTasks = JSON.parse(localStorage.getItem('tasks'));
+  if (arrayTasks) {
+    arrayTasks.forEach((task) => createTaskForHtml(task));
+  }
+})();
