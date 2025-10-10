@@ -7,22 +7,31 @@ const errorMessage = document.querySelector('.error');
 const tasks = [];
 
 //logical
-
-function changeStatusCheckbox(checkbox) {
+function createTaskObject(value) {
+  return {
+    taskValue: value,
+    isChecked: false,
+    id: Date.now(),
+  };
+}
+function changeStatusCheckbox(checkbox, task) {
   checkbox.classList.toggle('checked');
+  const toChangeChecked = tasks.find((item) => item.id == task.dataset.id);
+  toChangeChecked.isChecked = !toChangeChecked.isChecked;
+  localStorage.setItem('tasks', JSON.stringify(tasks));
 }
 //Изменения содержания задачи через изменнени тега div to input и input to div
 
-function changeTaskToInput(task, taskTextDiv, inputValue) {
+function changeTaskToInput(task, taskTextDiv, taskValue) {
   const input = document.createElement('input');
   input.classList.add('input-task-item');
-  input.value = inputValue;
+  input.value = taskValue;
 
   task.insertBefore(input, taskTextDiv);
   input.focus();
 
   taskTextDiv.remove();
-  const taskIndex = tasks.findIndex((item) => item == inputValue);
+  const taskIndex = tasks.findIndex((item) => item.id == task.dataset.id);
   input.addEventListener('blur', () => changeInputToTask(task, input, taskIndex));
 }
 function changeInputToTask(task, input, taskIndex) {
@@ -32,16 +41,16 @@ function changeInputToTask(task, input, taskIndex) {
 
   if (validationTasks(inputValue, taskIndex)) {
     taskTextDiv.textContent = inputValue;
-    tasks[taskIndex] = inputValue;
+    tasks[taskIndex].taskValue = inputValue;
     localStorage.setItem('tasks', JSON.stringify(tasks));
   } else {
-    taskTextDiv.textContent = tasks[taskIndex];
+    taskTextDiv.textContent = tasks[taskIndex].taskValue;
   }
   task.insertBefore(taskTextDiv, input);
   input.remove();
 
   taskTextDiv.addEventListener('dblclick', () =>
-    changeTaskToInput(task, taskTextDiv, tasks[taskIndex]),
+    changeTaskToInput(task, taskTextDiv, tasks[taskIndex].taskValue),
   );
 }
 
@@ -51,7 +60,7 @@ function validationTasks(inputValue, excludeIndex) {
     if (
       tasks
         .filter((task, index) => index != excludeIndex)
-        .some((task) => task.trim().toLowerCase() == inputValue.trim().toLowerCase())
+        .some((task) => task.taskValue.trim().toLowerCase() == inputValue.trim().toLowerCase())
     ) {
       showErrorMassage('exsist');
     } else if (inputValue.trim() == '') {
@@ -60,7 +69,9 @@ function validationTasks(inputValue, excludeIndex) {
   } else {
     if (inputValue.trim() == '') {
       showErrorMassage('null');
-    } else if (tasks.some((task) => task.trim().toLowerCase() == inputValue.trim().toLowerCase())) {
+    } else if (
+      tasks.some((task) => task.taskValue.trim().toLowerCase() == inputValue.trim().toLowerCase())
+    ) {
       showErrorMassage('exsist');
     } else return true;
   }
@@ -82,15 +93,16 @@ function hideErrorMassage() {
 }
 
 //удаление задачи
-function removeTask(task, inputValue) {
+function removeTask(task) {
+  const indexToRemove = tasks.findIndex((item) => item.id == task.dataset.id);
+  console.log(task);
   task.remove();
-  const indexToRemove = tasks.findIndex((task) => task == inputValue);
   tasks.splice(indexToRemove, 1);
   localStorage.setItem('tasks', JSON.stringify(tasks));
 }
 
 //отображение задачи в html
-function createTaskForHtml(inputValue) {
+function createTaskForHtml({ taskValue, isChecked, id }) {
   const task = document.createElement('div');
   const checkbox = document.createElement('span');
   const taskTextDiv = document.createElement('div');
@@ -101,15 +113,17 @@ function createTaskForHtml(inputValue) {
   taskTextDiv.classList.add('todo-text');
   btnRemove.classList.add('todo-btn');
 
+  task.dataset.id = id;
+  checkbox.checked = isChecked;
+  checkbox.checked && checkbox.classList.add('checked');
   btnRemove.textContent = 'X';
-  taskTextDiv.textContent = inputValue;
+  taskTextDiv.textContent = taskValue;
   task.append(checkbox, taskTextDiv, btnRemove);
-  toDoList.appendChild(task);
 
-  tasks.push(inputValue);
-  checkbox.addEventListener('click', () => changeStatusCheckbox(checkbox));
-  btnRemove.addEventListener('click', () => removeTask(task, inputValue));
-  taskTextDiv.addEventListener('dblclick', () => changeTaskToInput(task, taskTextDiv, inputValue));
+  toDoList.appendChild(task);
+  checkbox.addEventListener('click', () => changeStatusCheckbox(checkbox, task));
+  btnRemove.addEventListener('click', () => removeTask(task));
+  taskTextDiv.addEventListener('dblclick', () => changeTaskToInput(task, taskTextDiv, taskValue));
 }
 //добавление новой задачи
 
@@ -117,7 +131,9 @@ function addNewTask() {
   const inputValue = input.value;
   if (validationTasks(inputValue)) {
     hideErrorMassage();
-    createTaskForHtml(inputValue);
+    const newTask = createTaskObject(inputValue);
+    tasks.push(newTask);
+    createTaskForHtml(newTask);
     localStorage.setItem('tasks', JSON.stringify(tasks));
   }
   input.value = '';
@@ -128,6 +144,7 @@ buttonAdd.addEventListener('click', addNewTask);
 input.addEventListener('keyup', (e) => {
   if (e.key === 'Enter') addNewTask();
 });
+
 //start
 (function () {
   const arrayTasks = JSON.parse(localStorage.getItem('tasks'));
