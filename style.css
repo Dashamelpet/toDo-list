@@ -20,6 +20,9 @@ button {
   justify-content: center;
   align-items: center;
 }
+input {
+  font-size: 16px;
+}
 :root {
   --main-color: #4d220e;
   --main--light-color: #bc987e;
@@ -36,11 +39,11 @@ button {
   gap: 10px;
   height: 30px;
   position: relative;
-  font-size: 16px;
 }
 .todo-input-field {
   color: var(--main-color);
   flex: 1;
+  font-size: 16px;
 }
 .todo-input-field:focus {
   outline: none;
