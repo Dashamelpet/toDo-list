@@ -21,8 +21,9 @@
 
 ## Структура проекта
 
-/todo-list
+```/todo-list
 ├── index.html # Главная страница
 ├── style.css # Стили
 ├── script.js # Логика todo list
 └── README.md # Этот файл
+```
